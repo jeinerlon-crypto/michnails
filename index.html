@@ -30,7 +30,7 @@
 
 <header class="top"><div class="in">
   <h1 class="logo"><a href="#" aria-label="Mich Nails, ir al inicio"><span class="mi">Mich</span><span class="na">Nails</span><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg></a></h1>
-  <p class="info">Manicure y pedicure<br>Lunes a sábado, 9:00 a 18:00</p>
+  <p class="info">Manicure y pedicure en Barranquilla<br>Lunes a sábado, 9:00 a 18:00</p>
   <a class="admbtn" id="admBtn" href="#admin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="admTxt">Admin</span></a>
 </div></header>
 
@@ -54,14 +54,18 @@
     <p class="e" id="nomE"></p>
     <label class="fld">Celular<input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="300 000 0000"></label>
     <p class="e" id="telE"></p>
-    <label class="acp"><input type="checkbox" id="acp"><span>Autorizo a Mich Nails a usar mi nombre y celular solo para gestionar mi cita (Ley 1581 de 2012).</span></label>
+    <label class="acp"><input type="checkbox" id="acp"><span>Autorizo a Mich Nails a usar mi nombre y celular solo para gestionar mi cita, según el <a href="privacidad.html" target="_blank">aviso de privacidad</a> (Ley 1581 de 2012).</span></label>
     <p class="e" id="acpE"></p>
     <div class="sum">
       <ul id="sumL"></ul>
       <div class="tot"><span id="sumD">0 min</span><strong id="sumT">$0</strong></div>
       <button class="go" type="submit">Confirmar cita</button>
     </div>
-    <p class="fin">Horario y precios de ejemplo.</p>
+    <div class="reglas">
+      <p><b>Dónde:</b> en el apartamento de Mich, en Barranquilla. Te enviamos la dirección exacta por WhatsApp cuando confirmemos tu cita.</p>
+      <p><b>Cancelaciones:</b> puedes cancelar desde "Mis citas" hasta <span id="hCan">24</span> horas antes. Si falta menos, escríbele a Mich por WhatsApp.</p>
+      <p><b>Precios "desde":</b> el valor final depende del diseño. Mich te lo confirma antes de empezar.</p>
+    </div>
   </form>
  </div>
 
@@ -73,6 +77,7 @@
      <button class="ghost" type="button" id="buscar">Buscar</button>
    </div>
    <p class="e" id="buscaE" role="alert"></p>
+   <p class="hint perdido">¿Perdiste tu código? Escríbele a Mich con tu nombre y el día de tu cita<span id="perdWa"></span>.</p>
  </section>
 </main>
 
@@ -87,9 +92,9 @@
     <p class="hint" id="okN"></p>
     <p class="when" id="okW"></p>
     <dl><dt>Servicios</dt><dd id="okS"></dd><dt>Duración</dt><dd id="okD"></dd><dt>Total</dt><dd id="okP"></dd><dt>Código</dt><dd><b id="okC"></b></dd></dl>
-    <p class="hint">Guarda el código: con él puedes ver o cancelar tu cita.</p>
+    <p class="hint">Tu cita queda <b>pendiente</b> hasta que Mich la confirme por WhatsApp. Guarda el código: con él puedes ver o cancelar tu cita.</p>
     <div class="acts">
-      <a class="wa" id="okWa" target="_blank" rel="noopener" hidden>Enviar a WhatsApp de Mich</a>
+      <a class="wa" id="okWa" target="_blank" rel="noopener" hidden>Avisarle a Mich por WhatsApp</a>
       <a id="okCal" target="_blank" rel="noopener">Agregar a Google Calendar</a>
       <button type="button" id="okCp">Copiar resumen</button>
       <button type="button" class="cl" id="okX">Listo</button>
@@ -107,6 +112,11 @@
 
   </div>
   <div id="panel" hidden>
+    <div class="nueva" id="nueva" role="status" hidden></div>
+    <div class="avisos" id="avisosW">
+      <span id="avisosTxt">Mientras tengas este panel abierto, te avisamos cuando entre una cita nueva.</span>
+      <button class="ghost" type="button" id="avisosBtn">Activar notificaciones</button>
+    </div>
     <div class="stats" id="stats"></div>
     <h3>Citas</h3>
     <div class="box row">
@@ -123,6 +133,30 @@
       <label>Minutos<input type="number" id="sm" min="5" step="5"></label>
       <button class="ghost" type="button" id="addsv">Agregar</button>
     </div>
+    <h3>Días y horas sin atención</h3>
+    <p class="hint">Festivos, vacaciones o imprevistos. Las clientas solo ven que no hay horas libres; el motivo es privado.</p>
+    <div class="box row">
+      <label>Fecha<input type="date" id="bf"></label>
+      <label class="chk"><input type="checkbox" id="btodo" checked> Todo el día</label>
+      <label>Desde<input type="time" id="bi" value="14:00" step="900" disabled></label>
+      <label>Hasta<input type="time" id="bh" value="18:00" step="900" disabled></label>
+      <label>Motivo (opcional)<input id="bm" maxlength="80" placeholder="Ej. Festivo"></label>
+      <button class="ghost" type="button" id="addbl">Bloquear</button>
+    </div>
+    <div id="abl"></div>
+    <h3>Ajustes</h3>
+    <div class="box row">
+      <label>Minutos entre citas<input type="number" id="ajM" min="0" max="120" step="5"></label>
+      <label>Horas mínimas para cancelar<input type="number" id="ajH" min="0" max="168"></label>
+      <label>Reservar hasta (días)<input type="number" id="ajD" min="1" max="180"></label>
+      <label>Citas próximas por celular<input type="number" id="ajC" min="1" max="20"></label>
+      <button class="ghost" type="button" id="ajG">Guardar ajustes</button>
+    </div>
+    <h3>Datos personales</h3>
+    <div class="box">
+      <p class="hint" style="margin-top:0">El aviso de privacidad promete borrar las citas de hace más de 12 meses. Hazlo de vez en cuando con este botón.</p>
+      <button class="ghost" type="button" id="limpiar">Borrar citas de hace más de 12 meses</button>
+    </div>
     <p class="e" id="amsg" role="alert"></p>
     <p><button class="ghost" type="button" id="salir">Cerrar sesión</button></p>
   </div>
@@ -131,7 +165,7 @@
 <footer class="pie">
   <div class="redes" id="redes" hidden><p>Síguenos</p><div id="redesL"></div></div>
   <p id="modo" class="modo"></p>
-  <p class="copy">Mich Nails © 2026 · <a href="#">Reservar una cita</a></p>
+  <p class="copy">Mich Nails · Barranquilla © 2026 · <a href="#">Reservar una cita</a> · <a href="privacidad.html">Aviso de privacidad</a></p>
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>

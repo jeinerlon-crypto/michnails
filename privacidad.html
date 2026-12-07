@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aviso de privacidad · Mich Nails</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="stylesheet" href="css/styles.css">
+<style>
+.doc{max-width:760px;margin:0 auto;padding:28px max(4vw,16px) 48px}
+.doc h2{font-size:26px;margin:28px 0 10px}
+.doc p,.doc li{font-size:16px;line-height:1.6}
+.doc ul{padding-left:20px}
+.doc .vig{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <h1 class="logo"><a href="./" aria-label="Mich Nails, ir al inicio"><span class="mi">Mich</span><span class="na">Nails</span><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg></a></h1>
+  <p class="info">Aviso de privacidad</p>
+</div></header>
+
+<main class="doc">
+  <p>Este aviso explica qué datos personales guarda Mich Nails cuando reservas una cita y cómo los cuida, según la Ley 1581 de 2012 y el Decreto 1377 de 2013 de Colombia.</p>
+
+  <h2>Quién es responsable</h2>
+  <p><span id="resp">Mich Nails</span>, servicio de manicure y pedicure en Barranquilla, Colombia. Contacto: <span id="contacto">WhatsApp del negocio, que aparece en la página de reservas</span>.</p>
+
+  <h2>Qué datos guardamos</h2>
+  <ul>
+    <li>Tu nombre y tu número de celular.</li>
+    <li>Los servicios que elegiste, la fecha, la hora y el estado de tu cita.</li>
+  </ul>
+  <p>No pedimos documento de identidad, dirección, correo ni datos de pago.</p>
+
+  <h2>Para qué los usamos</h2>
+  <ul>
+    <li>Agendar, confirmar, reprogramar o cancelar tu cita.</li>
+    <li>Escribirte por WhatsApp sobre esa cita (por ejemplo, para enviarte la dirección o un recordatorio).</li>
+  </ul>
+  <p>No los usamos para publicidad sin tu permiso y no los vendemos ni los compartimos con otras personas o empresas para sus propios fines.</p>
+
+  <h2>Dónde se guardan</h2>
+  <p>La página está alojada en Netlify y las citas se guardan en Supabase, servicios tecnológicos que pueden tener sus servidores fuera de Colombia. Solo los usamos para guardar la información; no tienen permiso para usarla con otros fines. Únicamente Mich, con su usuario y contraseña, puede ver los datos de las citas.</p>
+
+  <h2>Por cuánto tiempo</h2>
+  <p>Guardamos los datos de cada cita hasta 12 meses después de la fecha de la cita. Después se borran.</p>
+
+  <h2>Tus derechos</h2>
+  <p>Como titular de tus datos puedes:</p>
+  <ul>
+    <li>Conocer qué datos tuyos tenemos.</li>
+    <li>Pedir que los actualicemos o corrijamos.</li>
+    <li>Pedir que los borremos o revocar tu autorización, cuando no haya una cita pendiente que lo impida.</li>
+    <li>Presentar una queja ante la Superintendencia de Industria y Comercio (SIC) si consideras que no cumplimos este aviso.</li>
+  </ul>
+
+  <h2>Cómo ejercerlos</h2>
+  <p>Escríbenos por <span id="contacto2">WhatsApp</span> con tu nombre y lo que necesitas. Respondemos las consultas en máximo 10 días hábiles y los reclamos en máximo 15 días hábiles, como indica la ley.</p>
+
+  <p class="vig">Vigente desde diciembre de 2026.</p>
+  <p><a href="./">Volver a reservar una cita</a></p>
+</main>
+
+<script src="js/config.js"></script>
+<script>
+{
+  const C = window.MICH_CONFIG || {};
+  const wa = String(C.whatsapp || "").replace(/\D/g, "");
+  if (C.responsable) document.getElementById("resp").textContent = C.responsable;
+  if (wa) {
+    const mk = () => { const a = document.createElement("a"); a.href = "https://wa.me/" + wa; a.target = "_blank"; a.rel = "noopener"; a.textContent = "WhatsApp +" + wa; return a; };
+    const c1 = document.getElementById("contacto"), c2 = document.getElementById("contacto2");
+    c1.textContent = ""; c1.appendChild(mk());
+    c2.textContent = ""; c2.appendChild(mk());
+  }
+}
+</script>
+</body>
+</html>

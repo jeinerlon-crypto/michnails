@@ -17,6 +17,16 @@ Mientras `js/config.js` esté vacío, la página funciona en **modo demo**
 3. Debe decir *Success. No rows returned*. En **Table Editor** verás
    `servicios`, `horario`, `citas` y `admins`.
 
+## 2b. Aplicar las mejoras
+
+1. **SQL Editor** > **New query**, pega todo `03-mejoras.sql` y dale **Run**.
+2. Debe decir *Success*. Verás dos tablas nuevas: `ajustes` y `bloqueos`.
+
+Esto agrega el margen de 15 minutos entre citas, el bloqueo de días u horas,
+la regla de cancelar con 24 horas de anticipación y los precios "desde".
+Si ya habías corrido `01-esquema.sql` antes, solo corre este. Se puede
+correr más de una vez sin dañar nada.
+
 ## 3. Crear la cuenta de Mich (administradora)
 
 1. **Authentication** > **Users** > **Add user** > **Create new user**.
@@ -42,7 +52,7 @@ Mientras `js/config.js` esté vacío, la página funciona en **modo demo**
 
 ## Qué protege este esquema
 
-- Las clientas **no pueden leer la tabla de citas**. Solo ven horas ocupadas
+- Las clientas **no pueden leer la tabla de citas** ni los motivos de los bloqueos. Solo ven horas ocupadas
   (sin nombres ni celulares) y sus propias citas con el código de 8 letras.
 - El precio y la duración los calcula la base de datos, no la página:
   nadie puede reservar con un precio inventado.
@@ -64,3 +74,14 @@ Mientras `js/config.js` esté vacío, la página funciona en **modo demo**
   agregar un captcha (Cloudflare Turnstile) a la reserva.
 - **Datos personales (Ley 1581):** guarda solo nombre y celular, y borra
   citas viejas que ya no necesites.
+
+## Lo que Mich puede manejar desde el panel
+
+- **Días y horas sin atención:** festivos, vacaciones o imprevistos.
+  Si ya hay citas en ese tramo, el panel avisa para que les escriba.
+- **Ajustes:** minutos entre citas, horas mínimas para cancelar, hasta
+  cuántos días adelante se puede reservar y máximo de citas por celular.
+- **Precios "desde"** por servicio.
+- **Avisos de citas nuevas** mientras el panel esté abierto (con sonido
+  del sistema si activa las notificaciones del navegador).
+- **Borrar citas de hace más de 12 meses**, como promete el aviso de privacidad.

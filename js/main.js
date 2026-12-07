@@ -18,20 +18,25 @@ const toM = h => { const p = String(h).split(":"); return (+p[0]) * 60 + (+p[1] 
 const largo = f => new Date(f + "T12:00").toLocaleDateString("es-CO", {weekday:"long", day:"numeric", month:"long"});
 const hoy = () => isoD(new Date());
 
+let AJ = {margen_min: 15, horas_cancelar: 24, dias_max: 60, max_citas: 3}, BLOQ = new Set(), VISTAS = null, BL = [];
 let SV = [], HOR = {}, OCUP = {}, sel = {}, dia = "", hora = "", conf = null, auth = false, ultima = null, enviando = false, ADM = [];
 let misCod = ld("michcodigos", []); if (!Array.isArray(misCod)) misCod = [];
 
 const elegidos = () => SV.filter(s => sel[s.id]);
 const durTot = () => elegidos().reduce((a, s) => a + (+s.minutos || 0), 0);
 const totTot = () => elegidos().reduce((a, s) => a + (+s.precio || 0), 0);
-const cerrado = f => !(HOR[new Date(f + "T12:00").getDay()] || []).length;
+const cerrado = f => !(HOR[new Date(f + "T12:00").getDay()] || []).length || BLOQ.has(f);
+const hayDesde = () => elegidos().some(s => s.desde);
+const precio = (n, d) => (d ? '<span class="desde">desde</span>' : '') + money(n);
+const precioTxt = (n, d) => (d ? "desde " : "") + money(n);
 
 function libres(f, dur) {
   if (!f || !dur || !OCUP[f]) return [];
-  const oc = OCUP[f].map(c => [toM(c.hora), toM(c.hora) + c.dur]);
+  const M = +AJ.margen_min || 0;
+  const oc = OCUP[f].map(c => [toM(c.hora), toM(c.hora) + c.dur, c.tipo === "bloqueo"]);
   const n = new Date(), min = f === hoy() ? n.getHours() * 60 + n.getMinutes() + 30 : 0, out = [];
   (HOR[new Date(f + "T12:00").getDay()] || []).forEach(b => {
-    for (let t = b[0]; t + dur <= b[1]; t += PASO) out.push({t, ok: t >= min && !oc.some(o => t < o[1] && t + dur > o[0])});
+    for (let t = b[0]; t + dur <= b[1]; t += PASO) out.push({t, ok: t >= min && !oc.some(o => t < o[1] && t + dur + (o[2] ? 0 : M) > o[0])});
   });
   return out;
 }
@@ -43,7 +48,7 @@ function pintarServicios() {
     return '<h3>' + cat + '</h3><div class="grid">' + l.map(s =>
       '<label class="svc' + (sel[s.id] ? ' on' : '') + '"><input type="checkbox" class="vh" data-id="' + esc(s.id) + '"' + (sel[s.id] ? ' checked' : '') + '>'
       + '<span class="ck" aria-hidden="true"></span><span class="sn"><b>' + esc(s.nombre) + '</b><small>' + esc(s.descripcion ? s.descripcion + ' · ' : '') + esc(s.minutos) + ' min</small></span>'
-      + '<span class="pr">' + money(s.precio) + '</span></label>').join("") + '</div>';
+      + '<span class="pr">' + precio(s.precio, s.desde) + '</span></label>').join("") + '</div>';
   }).join("");
 }
 function pintarDias() {
@@ -79,12 +84,12 @@ function pintarHoras() {
 }
 function pintarResumen() {
   const e = elegidos();
-  $("sumL").innerHTML = e.length ? e.map(s => '<li><span>' + esc(s.nombre) + '</span><span>' + money(s.precio) + '</span></li>').join("") : '<li class="hint">Aún no eliges servicios.</li>';
+  $("sumL").innerHTML = e.length ? e.map(s => '<li><span>' + esc(s.nombre) + '</span><span>' + precioTxt(s.precio, s.desde) + '</span></li>').join("") : '<li class="hint">Aún no eliges servicios.</li>';
   $("sumD").textContent = durTot() + " min";
-  $("sumT").textContent = money(totTot());
+  $("sumT").textContent = (hayDesde() ? "Desde " : "") + money(totTot());
   $("bar").hidden = !e.length || location.hash === "#admin";
   $("bc").textContent = e.length + (e.length === 1 ? " servicio" : " servicios") + " · " + durTot() + " min";
-  $("bt").textContent = money(totTot());
+  $("bt").textContent = (hayDesde() ? "Desde " : "") + money(totTot());
   $("bgo").textContent = hora ? "Confirmar cita" : "Elegir hora";
 }
 async function pintarCitas() {
@@ -95,7 +100,7 @@ async function pintarCitas() {
   l = l.filter(c => c.estado !== "Cancelada" && c.fecha >= hoy()).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
   L.innerHTML = l.length ? l.map(c => {
     const fin = hm(toM(c.hora) + c.dur), k = esc(c.codigo);
-    return '<div class="ap"><div><b class="cap">' + esc(largo(c.fecha)) + '</b> · ' + esc(c.hora) + '–' + fin + ' <span class="st">' + esc(c.estado) + '</span><br><small>' + esc(c.servicios) + ' · ' + money(c.total) + ' · Código ' + k + '</small></div>'
+    return '<div class="ap"><div><b class="cap">' + esc(largo(c.fecha)) + '</b> · ' + esc(c.hora) + '–' + fin + ' <span class="st">' + esc(c.estado) + '</span><br><small>' + esc(c.servicios) + ' · ' + precioTxt(c.total, c.desde) + ' · Código ' + k + '</small></div>'
       + (conf === c.codigo ? '<div class="q">¿Cancelar esta cita? <button class="ghost" type="button" data-si="' + k + '">Sí, cancelar</button><button class="ghost" type="button" data-no="1">No</button></div>'
         : '<button class="ghost" type="button" data-c="' + k + '">Cancelar</button>') + '</div>';
   }).join("") : '<p class="empty">No tienes citas próximas.</p>';
@@ -126,11 +131,11 @@ async function reservar(ev) {
     enviando = false; document.querySelectorAll(".go").forEach(b => b.disabled = false); pintarResumen();
   }
 }
-function resumenTxt(c) { return "Hola Mich, reservé una cita:\n" + c.nombre + "\n" + largo(c.fecha) + ", " + c.hora + "–" + hm(toM(c.hora) + c.dur) + "\n" + c.servicios + "\nTotal: " + money(c.total) + "\nCódigo: " + c.codigo; }
+function resumenTxt(c) { return "Hola Mich, reservé una cita:\n" + c.nombre + "\n" + largo(c.fecha) + ", " + c.hora + "–" + hm(toM(c.hora) + c.dur) + "\n" + c.servicios + "\nTotal: " + precioTxt(c.total, c.desde) + "\nCódigo: " + c.codigo; }
 function abrirOk(c) {
   $("okN").textContent = "Te esperamos, " + c.nombre + ".";
   $("okW").textContent = largo(c.fecha) + " · " + c.hora + " a " + hm(toM(c.hora) + c.dur);
-  $("okS").textContent = c.servicios; $("okD").textContent = c.dur + " min"; $("okP").textContent = money(c.total); $("okC").textContent = c.codigo;
+  $("okS").textContent = c.servicios; $("okD").textContent = c.dur + " min"; $("okP").textContent = precioTxt(c.total, c.desde); $("okC").textContent = c.codigo;
   const wa = $("okWa"); wa.hidden = !WA_MICH; if (WA_MICH) wa.href = "https://wa.me/" + WA_MICH + "?text=" + encodeURIComponent(resumenTxt(c));
   const st = c.fecha.replace(/-/g, "") + "T" + c.hora.replace(":", "") + "00", en = c.fecha.replace(/-/g, "") + "T" + hm(toM(c.hora) + c.dur).replace(":", "") + "00";
   $("okCal").href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Cita Mich Nails") + "&dates=" + st + "/" + en + "&ctz=America/Bogota&details=" + encodeURIComponent(c.servicios + " · Código " + c.codigo);
@@ -162,7 +167,9 @@ $("lista").addEventListener("click", async e => {
   else if (d.no) { conf = null; pintarCitas(); }
   else if (d.si) {
     e.target.disabled = true;
-    try { await API.cancelar(d.si); } catch (x) {}
+    $("buscaE").textContent = "";
+    try { const okc = await API.cancelar(d.si); if (!okc) $("buscaE").textContent = "Esa cita ya no se puede cancelar desde aquí."; }
+    catch (x) { $("buscaE").textContent = x.message; }
     conf = null; await pintarCitas(); OCUP = {}; cargarDia(dia);
   }
 });
@@ -176,9 +183,12 @@ $("okCp").addEventListener("click", () => { if (!ultima) return; const b = $("ok
 function aviso(t) { $("pmsg").textContent = t || ""; }
 async function pintarAdmin() {
   $("login").hidden = auth; $("panel").hidden = !auth; if (!auth) return;
-  try { ADM = await API.admin.citas(); SV = await API.servicios(); }
-  catch (x) { $("tb").innerHTML = '<tbody><tr><td class="empty">No se pudieron cargar las citas: ' + esc(x.message) + '</td></tr></tbody>'; return; }
-  pintarTabla();
+  try {
+    [ADM, SV, BL, AJ] = await Promise.all([API.admin.citas(), API.servicios(), API.admin.bloqueos(hoy()), API.ajustes()]);
+  } catch (x) { $("tb").innerHTML = '<tbody><tr><td class="empty">No se pudieron cargar las citas: ' + esc(x.message) + '</td></tr></tbody>'; return; }
+  if (!VISTAS) VISTAS = new Set(ADM.map(c => String(c.id))); else ADM.forEach(c => VISTAS.add(String(c.id)));
+  $("ajM").value = AJ.margen_min; $("ajH").value = AJ.horas_cancelar; $("ajD").value = AJ.dias_max; $("ajC").value = AJ.max_citas;
+  pintarTabla(); pintarBloqueos();
 }
 function pintarTabla() {
   const ff = $("afec").value, fe = $("aest").value, h = hoy();
@@ -189,12 +199,12 @@ function pintarTabla() {
   const l = ADM.filter(c => (!ff || c.fecha === ff) && (!fe || c.estado === fe));
   $("tb").innerHTML = '<thead><tr><th>Fecha</th><th>Hora</th><th>Cliente</th><th>Servicios</th><th>Total</th><th>Estado</th><th></th></tr></thead><tbody>' + (l.length ? l.map(c => {
     const w = "https://wa.me/57" + String(c.tel).replace(/\D/g, "");
-    return '<tr><td data-l="Fecha" class="nw">' + esc(c.fecha) + '</td><td data-l="Hora" class="nw">' + esc(c.hora) + '–' + hm(toM(c.hora) + c.dur) + '</td><td data-l="Cliente">' + esc(c.nombre) + '<br><a href="' + esc(w) + '" target="_blank" rel="noopener">' + esc(c.tel) + '</a></td><td data-l="Servicios">' + esc(c.servicios) + '<br><small style="color:var(--muted)">Código ' + esc(c.codigo) + '</small></td><td data-l="Total" class="nw">' + money(c.total) + '</td><td data-l="Estado"><select data-id="' + esc(c.id) + '" aria-label="Estado">' + ES.map(s => '<option' + (s === c.estado ? ' selected' : '') + '>' + s + '</option>').join("") + '</select></td><td data-l=""><button class="ghost" type="button" data-del="' + esc(c.id) + '">Borrar</button></td></tr>';
+    return '<tr><td data-l="Fecha" class="nw">' + esc(c.fecha) + '</td><td data-l="Hora" class="nw">' + esc(c.hora) + '–' + hm(toM(c.hora) + c.dur) + '</td><td data-l="Cliente">' + esc(c.nombre) + '<br><a href="' + esc(w) + '" target="_blank" rel="noopener">' + esc(c.tel) + '</a></td><td data-l="Servicios">' + esc(c.servicios) + '<br><small style="color:var(--muted)">Código ' + esc(c.codigo) + '</small></td><td data-l="Total" class="nw">' + precioTxt(c.total, c.desde) + '</td><td data-l="Estado"><select data-id="' + esc(c.id) + '" aria-label="Estado">' + ES.map(s => '<option' + (s === c.estado ? ' selected' : '') + '>' + s + '</option>').join("") + '</select></td><td data-l=""><button class="ghost" type="button" data-del="' + esc(c.id) + '">Borrar</button></td></tr>';
   }).join("") : '<tr><td colspan="7" class="empty">Sin citas para este filtro.</td></tr>') + '</tbody>';
-  $("asv").innerHTML = SV.map(s => '<div class="svr"><b>' + esc(s.nombre) + ' <small style="color:var(--muted);font-weight:400">· ' + esc(s.grupo) + '</small></b><span><input type="number" min="0" step="1000" value="' + esc(s.precio) + '" data-s="' + esc(s.id) + '" data-k="precio" aria-label="Precio"> $ <input type="number" min="5" step="5" value="' + esc(s.minutos) + '" data-s="' + esc(s.id) + '" data-k="minutos" aria-label="Minutos" style="width:80px!important"> min <button class="ghost" type="button" data-ds="' + esc(s.id) + '">Quitar</button></span></div>').join("");
+  $("asv").innerHTML = SV.map(s => '<div class="svr"><b>' + esc(s.nombre) + ' <small style="color:var(--muted);font-weight:400">· ' + esc(s.grupo) + '</small></b><span><input type="number" min="0" step="1000" value="' + esc(s.precio) + '" data-s="' + esc(s.id) + '" data-k="precio" aria-label="Precio"> $ <input type="number" min="5" step="5" value="' + esc(s.minutos) + '" data-s="' + esc(s.id) + '" data-k="minutos" aria-label="Minutos" style="width:80px!important"> min <label class="chk"><input type="checkbox" data-s="' + esc(s.id) + '" data-k="desde"' + (s.desde ? ' checked' : '') + '> desde</label> <button class="ghost" type="button" data-ds="' + esc(s.id) + '">Quitar</button></span></div>').join("");
 }
 async function adm(fn) { try { await fn(); } catch (x) { alertaAdm(x.message); } await pintarAdmin(); }
-function alertaAdm(t) { $("amsg").textContent = t; setTimeout(() => { $("amsg").textContent = ""; }, 6000); }
+let tAdm; function alertaAdm(t) { $("amsg").textContent = t; clearTimeout(tAdm); tAdm = setTimeout(() => { $("amsg").textContent = ""; }, 9000); }
 
 $("entrar").addEventListener("click", async () => {
   aviso("");
@@ -208,10 +218,70 @@ $("tb").addEventListener("change", e => { const id = e.target.dataset.id; if (!i
 $("tb").addEventListener("click", e => { const d = e.target.dataset.del; if (!d) return;
   if (e.target.dataset.ok !== "1") { e.target.dataset.ok = "1"; e.target.textContent = "¿Seguro?"; return; }
   adm(() => API.admin.borrar(d)); });
-$("asv").addEventListener("change", e => { const t = e.target, id = t.dataset.s; if (!id) return; adm(() => API.admin.servicio(+id, {[t.dataset.k]: Math.max(0, +t.value || 0)})); });
+$("asv").addEventListener("change", e => { const t = e.target, id = t.dataset.s; if (!id) return; adm(() => API.admin.servicio(+id, {[t.dataset.k]: t.type === "checkbox" ? t.checked : Math.max(0, +t.value || 0)})); });
 $("asv").addEventListener("click", e => { const d = e.target.dataset.ds; if (!d) return; adm(() => API.admin.quitarServicio(+d)); });
 $("addsv").addEventListener("click", () => { const n = $("sn").value.trim(), p = +$("sp").value, m = +$("sm").value; if (n.length < 2 || !p || m < 5) return alertaAdm("Escribe nombre, precio y minutos.");
   adm(async () => { await API.admin.nuevoServicio({grupo: $("sc").value, nombre: n, precio: p, minutos: m}); $("sn").value = ""; $("sp").value = ""; $("sm").value = ""; }); });
+
+/* bloqueos, ajustes, limpieza y avisos */
+function pintarBloqueos() {
+  $("abl").innerHTML = BL.length ? BL.map(b => '<div class="bl"><div><b class="cap">' + esc(largo(b.fecha)) + '</b> · ' + (b.inicio ? esc(b.inicio) + '–' + esc(b.fin) : 'todo el día') + (b.motivo ? '<br><small>' + esc(b.motivo) + '</small>' : '') + '</div><button class="ghost" type="button" data-qb="' + esc(b.id) + '">Quitar</button></div>').join("")
+    : '<p class="empty">No hay días ni horas bloqueadas.</p>';
+}
+async function recargarBloq() { BLOQ = new Set(await API.diasBloqueados(hoy(), isoD(new Date(Date.now() + 14 * 864e5))).catch(() => [])); OCUP = {}; }
+$("btodo").addEventListener("change", () => { $("bi").disabled = $("bh").disabled = $("btodo").checked; });
+$("addbl").addEventListener("click", () => {
+  const f = $("bf").value, todo = $("btodo").checked, i = $("bi").value, h = $("bh").value, m = $("bm").value.trim();
+  if (!f) return alertaAdm("Elige la fecha que quieres bloquear.");
+  if (f < hoy()) return alertaAdm("Esa fecha ya pasó.");
+  if (!todo && (!i || !h || h <= i)) return alertaAdm("Revisa las horas: \"hasta\" debe ser después de \"desde\".");
+  const choques = ADM.filter(c => c.fecha === f && (c.estado === "Pendiente" || c.estado === "Confirmada") && (todo || (toM(c.hora) < toM(h) && toM(c.hora) + c.dur > toM(i))));
+  adm(async () => {
+    await API.admin.nuevoBloqueo(todo ? {fecha: f, motivo: m} : {fecha: f, inicio: i, fin: h, motivo: m});
+    $("bf").value = ""; $("bm").value = "";
+    await recargarBloq();
+    if (choques.length) setTimeout(() => alertaAdm("Ojo: ese tramo ya tiene " + choques.length + (choques.length === 1 ? " cita activa" : " citas activas") + " (" + choques.map(c => c.nombre + " " + c.hora).join(", ") + "). Avísales y cancélalas en la tabla de citas."), 50);
+  });
+});
+$("abl").addEventListener("click", e => { const id = e.target.dataset.qb; if (!id) return; adm(async () => { await API.admin.quitarBloqueo(+id); await recargarBloq(); }); });
+$("ajG").addEventListener("click", () => {
+  const a = {margen_min: +$("ajM").value, horas_cancelar: +$("ajH").value, dias_max: +$("ajD").value, max_citas: +$("ajC").value};
+  if (Object.values(a).some(v => !Number.isInteger(v) || v < 0) || a.dias_max < 1 || a.max_citas < 1 || a.margen_min > 120 || a.horas_cancelar > 168 || a.dias_max > 180 || a.max_citas > 20)
+    return alertaAdm("Revisa los ajustes: hay un valor fuera de rango.");
+  adm(async () => { await API.admin.guardarAjustes(a); OCUP = {}; $("hCan").textContent = a.horas_cancelar; setTimeout(() => alertaAdm("Ajustes guardados."), 50); });
+});
+$("limpiar").addEventListener("click", e => {
+  const b = e.currentTarget, base = "Borrar citas de hace más de 12 meses";
+  if (b.dataset.ok !== "1") { b.dataset.ok = "1"; b.textContent = "¿Seguro? Toca otra vez para borrar"; setTimeout(() => { b.dataset.ok = ""; b.textContent = base; }, 6000); return; }
+  b.dataset.ok = ""; b.textContent = base;
+  const d = new Date(); d.setFullYear(d.getFullYear() - 1);
+  adm(async () => { const n = await API.admin.borrarAntiguas(isoD(d)); setTimeout(() => alertaAdm(n ? "Se borraron " + n + " citas antiguas." : "No había citas de hace más de 12 meses."), 50); });
+});
+const TITULO = document.title;
+function avisosTexto() {
+  if (!("Notification" in window)) { $("avisosBtn").hidden = true; return; }
+  const p = Notification.permission;
+  $("avisosBtn").hidden = p !== "default";
+  $("avisosTxt").textContent = p === "granted" ? "Notificaciones activadas: te avisamos cuando entre una cita nueva, mientras el panel esté abierto."
+    : p === "denied" ? "Las notificaciones están bloqueadas en este navegador. Igual verás un aviso dentro del panel."
+    : "Mientras tengas este panel abierto, te avisamos cuando entre una cita nueva.";
+}
+$("avisosBtn").addEventListener("click", async () => { try { await Notification.requestPermission(); } catch (x) {} avisosTexto(); });
+$("nueva").addEventListener("click", () => { $("nueva").hidden = true; document.title = TITULO; });
+async function revisarNuevas() {
+  if (!auth || location.hash !== "#admin" || !VISTAS) return;
+  let l; try { l = await API.admin.citas(); } catch (x) { return; }
+  const n = l.filter(c => !VISTAS.has(String(c.id)) && c.estado !== "Cancelada");
+  l.forEach(c => VISTAS.add(String(c.id)));
+  ADM = l; pintarTabla();
+  if (!n.length) return;
+  const txt = n.length === 1 ? "Nueva cita: " + n[0].nombre + ", " + largo(n[0].fecha) + " a las " + n[0].hora : n.length + " citas nuevas";
+  $("nueva").textContent = txt + " (toca para ocultar)"; $("nueva").hidden = false;
+  document.title = "(" + n.length + ") " + TITULO;
+  try { if ("Notification" in window && Notification.permission === "granted") new Notification("Mich Nails", {body: txt, icon: "img/icons/icon-192.png"}); } catch (x) {}
+}
+setInterval(revisarNuevas, 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) revisarNuevas(); });
 
 const ICONOS = {
   instagram: "M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077",
@@ -234,7 +304,7 @@ async function ruta() {
   $("cli").hidden = a; $("adm").hidden = !a; $("bar").hidden = true;
   $("admBtn").href = a ? "#" : "#admin"; $("admTxt").textContent = a ? "Ver reservas" : "Admin";
   $("admBtn").setAttribute("aria-label", a ? "Volver a las reservas" : "Panel de administración");
-  if (a) { auth = await API.admin.sesion().catch(() => false); pintarAdmin(); }
+  if (a) { auth = await API.admin.sesion().catch(() => false); avisosTexto(); pintarAdmin(); }
   else { pintarServicios(); pintarDias(); pintarHoras(); pintarCitas(); }
   window.scrollTo(0, 0);
 }
@@ -245,12 +315,15 @@ async function iniciar() {
     return;
   }
   pintarRedes();
+  if (WA_MICH) { const w = document.createElement("a"); w.href = "https://wa.me/" + String(WA_MICH).replace(/\D/g, ""); w.target = "_blank"; w.rel = "noopener"; w.textContent = "WhatsApp"; $("perdWa").append(" por ", w); }
   $("modo").textContent = API.nube ? "" : "Modo demo: las citas se guardan solo en este navegador.";
   $("correoW").hidden = !API.nube;
   $("pinL").textContent = API.nube ? "Contraseña" : "Contraseña (demo: 1234)";
   try {
-    const [s, h] = await Promise.all([API.servicios(), API.horario()]);
-    SV = s; HOR = {};
+    const [s, h, aj] = await Promise.all([API.servicios(), API.horario(), API.ajustes().catch(() => AJ)]);
+    SV = s; HOR = {}; AJ = aj; $("hCan").textContent = AJ.horas_cancelar;
+    const hasta = new Date(); hasta.setDate(hasta.getDate() + 14);
+    BLOQ = new Set(await API.diasBloqueados(hoy(), isoD(hasta)).catch(() => []));
     h.forEach(b => { (HOR[b.dia] = HOR[b.dia] || []).push([toM(b.inicio), toM(b.fin)]); });
   } catch (x) {
     $("svcs").innerHTML = '<p class="hint">No pudimos cargar los servicios. Revisa tu conexión y recarga la página.</p>';
