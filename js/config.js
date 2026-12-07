@@ -7,7 +7,14 @@
      NUNCA pongas aquí la clave "service_role" / "secret".
    ===================================================================== */
 window.MICH_CONFIG = {
-  supabaseUrl: "",   // ej. "https://abcdefghijk.supabase.co"
-  supabaseKey: "",   // clave anon / publishable
-  whatsapp: ""       // WhatsApp de Mich con indicativo, ej. "573001234567"
+  supabaseUrl: "https://qhtfxsswziaufhejiblh.supabase.co",
+  supabaseKey: "sb_publishable_irTzab_bfz5WtfyCWTQQ-w_BOIRzEwY",
+  whatsapp: "",       // WhatsApp de Mich con indicativo, ej. "573001234567"
+  // Redes sociales: pega el enlace completo del perfil (https://...).
+  // Las que queden vacías no se muestran. WhatsApp sale solo si llenas "whatsapp".
+  redes: {
+    instagram: "",   // ej. "https://www.instagram.com/michnails"
+    tiktok: "",      // ej. "https://www.tiktok.com/@michnails"
+    facebook: ""
+  }
 };

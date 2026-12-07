@@ -29,8 +29,9 @@
 <body>
 
 <header class="top"><div class="in">
-  <h1 class="logo"><span class="mi">Mich</span><span class="na">Nails</span><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg></h1>
-  <p>Manicure y pedicure<br>Lunes a sábado, 9:00 a 18:00</p>
+  <h1 class="logo"><a href="#" aria-label="Mich Nails, ir al inicio"><span class="mi">Mich</span><span class="na">Nails</span><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg></a></h1>
+  <p class="info">Manicure y pedicure<br>Lunes a sábado, 9:00 a 18:00</p>
+  <a class="admbtn" id="admBtn" href="#admin"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="admTxt">Admin</span></a>
 </div></header>
 
 <main id="cli" class="wrap">
@@ -127,7 +128,11 @@
   </div>
 </main>
 
-<footer><span id="modo"></span><br>Mich Nails © 2026 · <a href="#admin">Admin</a> · <a href="#">Reservar</a></footer>
+<footer class="pie">
+  <div class="redes" id="redes" hidden><p>Síguenos</p><div id="redesL"></div></div>
+  <p id="modo" class="modo"></p>
+  <p class="copy">Mich Nails © 2026 · <a href="#">Reservar una cita</a></p>
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <script src="js/config.js"></script>
