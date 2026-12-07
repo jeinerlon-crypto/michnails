@@ -11,7 +11,7 @@ window.MICH_CONFIG = {
   supabaseKey: "sb_publishable_irTzab_bfz5WtfyCWTQQ-w_BOIRzEwY",
   whatsapp: "",       // WhatsApp de Mich con indicativo, ej. "573001234567"
   // Nombre completo de Mich (o del negocio) para el aviso de privacidad.
-  responsable: "",
+  responsable: "Angie Michel Camacho",
   // Redes sociales: pega el enlace completo del perfil (https://...).
   // Las que queden vacías no se muestran. WhatsApp sale solo si llenas "whatsapp".
   redes: {

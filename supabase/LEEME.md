@@ -27,6 +27,18 @@ la regla de cancelar con 24 horas de anticipación y los precios "desde".
 Si ya habías corrido `01-esquema.sql` antes, solo corre este. Se puede
 correr más de una vez sin dañar nada.
 
+## 2c. Dar permisos a la API (proyectos nuevos de Supabase)
+
+Desde 2026, en los proyectos nuevos de Supabase las tablas no quedan visibles
+para la página hasta darles permiso. Si no haces este paso, la página dice
+"No hay servicios disponibles", todos los días salen "Cerrado" y la consola
+muestra errores 401.
+
+1. **SQL Editor** > **New query**, pega todo `04-permisos.sql` y dale **Run**.
+2. Recarga la página: deben aparecer los servicios y las horas.
+
+Las reglas de seguridad (RLS) siguen igual: las clientas no ven citas ajenas.
+
 ## 3. Crear la cuenta de Mich (administradora)
 
 1. **Authentication** > **Users** > **Add user** > **Create new user**.

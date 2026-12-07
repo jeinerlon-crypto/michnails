@@ -248,7 +248,7 @@ $("ajG").addEventListener("click", () => {
   const a = {margen_min: +$("ajM").value, horas_cancelar: +$("ajH").value, dias_max: +$("ajD").value, max_citas: +$("ajC").value};
   if (Object.values(a).some(v => !Number.isInteger(v) || v < 0) || a.dias_max < 1 || a.max_citas < 1 || a.margen_min > 120 || a.horas_cancelar > 168 || a.dias_max > 180 || a.max_citas > 20)
     return alertaAdm("Revisa los ajustes: hay un valor fuera de rango.");
-  adm(async () => { await API.admin.guardarAjustes(a); OCUP = {}; $("hCan").textContent = a.horas_cancelar; setTimeout(() => alertaAdm("Ajustes guardados."), 50); });
+  adm(async () => { await API.admin.guardarAjustes(a); OCUP = {}; ($("hCan") || {}).textContent = a.horas_cancelar; setTimeout(() => alertaAdm("Ajustes guardados."), 50); });
 });
 $("limpiar").addEventListener("click", e => {
   const b = e.currentTarget, base = "Borrar citas de hace más de 12 meses";
@@ -321,7 +321,7 @@ async function iniciar() {
   $("pinL").textContent = API.nube ? "Contraseña" : "Contraseña (demo: 1234)";
   try {
     const [s, h, aj] = await Promise.all([API.servicios(), API.horario(), API.ajustes().catch(() => AJ)]);
-    SV = s; HOR = {}; AJ = aj; $("hCan").textContent = AJ.horas_cancelar;
+    SV = s; HOR = {}; AJ = aj; ($("hCan") || {}).textContent = AJ.horas_cancelar;
     const hasta = new Date(); hasta.setDate(hasta.getDate() + 14);
     BLOQ = new Set(await API.diasBloqueados(hoy(), isoD(hasta)).catch(() => []));
     h.forEach(b => { (HOR[b.dia] = HOR[b.dia] || []).push([toM(b.inicio), toM(b.fin)]); });
