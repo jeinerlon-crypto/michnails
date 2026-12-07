@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mich Nails</title>
+<meta name="description" content="Reserva tu cita de manicure y pedicure en Mich Nails.">
+<meta name="theme-color" content="#3d1458">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="img/icons/apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<!-- Vista previa al compartir el enlace (WhatsApp, Facebook...). Si el sitio queda con otro nombre en Netlify, cambia la URL aquí. -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://michnails.netlify.app/">
+<meta property="og:site_name" content="Mich Nails">
+<meta property="og:title" content="Mich Nails · Manicure y pedicure">
+<meta property="og:description" content="Elige tus servicios y reserva tu cita en línea en pocos pasos.">
+<meta property="og:image" content="https://michnails.netlify.app/img/og-mich-nails.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo de Mich Nails: Mich en letra cursiva con NAILS en dorado">
+<meta property="og:locale" content="es_CO">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/great-vibes-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/playfair-display-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <h1 class="logo"><span class="mi">Mich</span><span class="na">Nails</span><svg class="sp" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z"/></svg></h1>
+  <p>Manicure y pedicure<br>Lunes a sábado, 9:00 a 18:00</p>
+</div></header>
+
+<main id="cli" class="wrap">
+ <div class="cols">
+  <section aria-labelledby="t1">
+    <h2 id="t1"><i>1</i>Elige tus servicios</h2>
+    <div id="svcs"></div>
+    <p class="e" id="svcE" role="alert"></p>
+  </section>
+
+<form class="panel" id="paso2" novalidate aria-labelledby="t2">
+    <h2 id="t2"><i>2</i>Reserva tu cita</h2>
+    <span class="lbl" id="dl">Día</span>
+    <div class="days" id="dias" role="group" aria-labelledby="dl"></div>
+    <span class="lbl" id="hl">Hora</span>
+    <div class="chips" id="horas" role="group" aria-labelledby="hl"></div>
+    <p class="fin" id="fin"></p>
+    <p class="e" id="horE" role="alert"></p>
+    <label class="fld">Nombre<input id="nom" autocomplete="name" placeholder="Tu nombre"></label>
+    <p class="e" id="nomE"></p>
+    <label class="fld">Celular<input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="300 000 0000"></label>
+    <p class="e" id="telE"></p>
+    <label class="acp"><input type="checkbox" id="acp"><span>Autorizo a Mich Nails a usar mi nombre y celular solo para gestionar mi cita (Ley 1581 de 2012).</span></label>
+    <p class="e" id="acpE"></p>
+    <div class="sum">
+      <ul id="sumL"></ul>
+      <div class="tot"><span id="sumD">0 min</span><strong id="sumT">$0</strong></div>
+      <button class="go" type="submit">Confirmar cita</button>
+    </div>
+    <p class="fin">Horario y precios de ejemplo.</p>
+  </form>
+ </div>
+
+<section class="mine" aria-labelledby="t3">
+   <h2 id="t3"><i>3</i>Mis citas</h2>
+   <div id="lista"></div>
+   <div class="find">
+     <label class="fld">¿Reservaste desde otro celular? Escribe tu código<input id="buscaCod" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="Ej. 7F3A9C21"></label>
+     <button class="ghost" type="button" id="buscar">Buscar</button>
+   </div>
+   <p class="e" id="buscaE" role="alert"></p>
+ </section>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div><small id="bc">1 servicio · 45 min</small><b id="bt">$0</b></div>
+  <button class="go" type="button" id="bgo">Elegir hora</button>
+</div>
+
+<div class="ov" id="ov" hidden>
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="okT">
+    <h2 id="okT" tabindex="-1">¡Cita reservada!</h2>
+    <p class="hint" id="okN"></p>
+    <p class="when" id="okW"></p>
+    <dl><dt>Servicios</dt><dd id="okS"></dd><dt>Duración</dt><dd id="okD"></dd><dt>Total</dt><dd id="okP"></dd><dt>Código</dt><dd><b id="okC"></b></dd></dl>
+    <p class="hint">Guarda el código: con él puedes ver o cancelar tu cita.</p>
+    <div class="acts">
+      <a class="wa" id="okWa" target="_blank" rel="noopener" hidden>Enviar a WhatsApp de Mich</a>
+      <a id="okCal" target="_blank" rel="noopener">Agregar a Google Calendar</a>
+      <button type="button" id="okCp">Copiar resumen</button>
+      <button type="button" class="cl" id="okX">Listo</button>
+    </div>
+  </div>
+</div>
+
+<main id="adm" class="wrap" hidden>
+  <h2>Panel de administración</h2>
+  <div class="box" id="login">
+    <label id="correoW">Correo<input type="email" id="correo" autocomplete="username"></label>
+    <label><span id="pinL">Contraseña</span><input type="password" id="pin" autocomplete="current-password"></label>
+    <p><button class="go" type="button" id="entrar" style="width:auto;padding:0 28px">Entrar</button></p>
+    <p class="e" id="pmsg"></p>
+
+  </div>
+  <div id="panel" hidden>
+    <div class="stats" id="stats"></div>
+    <h3>Citas</h3>
+    <div class="box row">
+      <label>Filtrar por fecha<input type="date" id="afec"></label>
+      <label>Filtrar por estado<select id="aest"><option value="">Todos</option><option>Pendiente</option><option>Confirmada</option><option>Completada</option><option>Cancelada</option></select></label>
+    </div>
+    <div class="tw"><table class="stack" id="tb"></table></div>
+    <h3>Servicios y precios</h3>
+    <div id="asv"></div>
+    <div class="box row">
+      <label>Nuevo servicio<input id="sn" placeholder="Nombre"></label>
+      <label>Grupo<select id="sc"><option>Manos</option><option>Pies</option><option>Extras</option></select></label>
+      <label>Precio ($)<input type="number" id="sp" min="0" step="1000"></label>
+      <label>Minutos<input type="number" id="sm" min="5" step="5"></label>
+      <button class="ghost" type="button" id="addsv">Agregar</button>
+    </div>
+    <p class="e" id="amsg" role="alert"></p>
+    <p><button class="ghost" type="button" id="salir">Cerrar sesión</button></p>
+  </div>
+</main>
+
+<footer><span id="modo"></span><br>Mich Nails © 2026 · <a href="#admin">Admin</a> · <a href="#">Reservar</a></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

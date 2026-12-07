@@ -1,0 +1,12 @@
+{
+  "name": "Mich Nails",
+  "short_name": "Mich Nails",
+  "icons": [
+    { "src": "img/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ],
+  "theme_color": "#3d1458",
+  "background_color": "#fbf6fb",
+  "display": "standalone",
+  "start_url": "/"
+}
