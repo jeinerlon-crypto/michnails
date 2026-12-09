@@ -1,48 +1,72 @@
-# Mich Nails
+# Mich Nails · Reservas de manicure y pedicure
 
-Página de reservas para un servicio de manicure y pedicure.
-Sitio estático (HTML + CSS + JS, sin build), publicado con Netlify.
+Página de reservas en línea para un servicio de manicure y pedicure en Soledad y Barranquilla. Las clientas agendan su cita sola, sin escribir por WhatsApp, y la dueña administra todo desde un panel.
+
+> Proyecto para un cliente real. En desarrollo: la versión pública sale cuando termine la configuración final.
+
+![Reserva y panel de administración](docs/captura.png)
+<!-- Agrega tus capturas en la carpeta docs/ -->
+
+## El problema
+
+Las citas se agendaban por mensajes. Eso traía cruces de horario, preguntas repetidas por precios y disponibilidad, y ningún registro ordenado de las citas.
+
+## La solución
+
+**Para las clientas**
+- Eligen servicios de manos, pies y extras y ven el precio y la duración total.
+- Ven solo los horarios **realmente libres**: el sistema descuenta las citas tomadas, los bloqueos y un margen entre citas para preparar el lugar.
+- Reciben un **código de cita** para consultarla o cancelarla, con un límite de horas de anticipación para cancelar.
+
+**Para la administradora** (panel en `#admin`)
+- Inicio de sesión seguro.
+- Tabla de citas con filtros por fecha y estado (Pendiente, Confirmada, Completada, Cancelada).
+- Resumen del día: citas de hoy, pendientes e ingresos de citas completadas.
+- Bloqueo de días u horas (vacaciones, imprevistos), con aviso si ya hay citas en ese rango.
+- Ajustes sin tocar código: margen entre citas, horas para cancelar, días máximos para reservar y citas por clienta.
+- Aviso cuando entran citas nuevas.
+
+## Tecnologías
+
+| Parte | Tecnologías |
+|---|---|
+| Frontend | HTML, CSS y JavaScript sin frameworks ni build |
+| Base de datos y login | Supabase (PostgreSQL + Auth) |
+| Seguridad | Políticas RLS: las clientas solo pueden reservar; ver y editar citas es solo para la administradora |
+| Publicación | Netlify, con despliegue automático en cada `git push` |
+
+## Probarlo en tu computador (modo demo)
+
+No necesitas cuenta de Supabase: si `js/config.js` no tiene datos de conexión, la página funciona en **modo demo** y guarda todo en tu navegador.
+
+1. Clona el repo y ábrelo en VS Code.
+2. En `js/config.js`, deja vacíos `supabaseUrl` y `supabaseKey`.
+3. Ábrelo con la extensión **Live Server**.
+4. Haz una reserva y entra al panel en `index.html#admin`.
+
+## Conectarlo a Supabase
+
+Sigue la guía de [`supabase/LEEME.md`](supabase/LEEME.md): corre los scripts SQL en orden, crea la cuenta de administración y copia en `js/config.js` la URL y la clave **publishable** del proyecto. Nunca uses la clave `service_role`.
 
 ## Estructura
 
 ```
-index.html        página (clientes + panel admin en #admin)
-css/styles.css    estilos y fuentes locales
-js/config.js      datos de Supabase y WhatsApp (vacío = modo demo)
-js/datos.js       conexión a Supabase o al navegador (modo demo)
-js/main.js        lógica de reservas y panel admin
-supabase/         SQL de la base de datos y guía (LEEME.md)
-fonts/            Playfair Display y DM Sans (woff2)
-img/icons/        favicon e íconos (pendiente: cuando se elija el logo)
+index.html        página de reservas + panel de administración (#admin)
+privacidad.html   aviso de privacidad
+css/styles.css    estilos (fuentes locales en fonts/)
+js/config.js      conexión a Supabase, WhatsApp y redes
+js/datos.js       capa de datos: Supabase o navegador (modo demo)
+js/main.js        lógica de reservas, horarios libres y panel
+supabase/         scripts SQL (esquema, permisos, mejoras) y guía
 ```
 
-## Publicar en Netlify (plan gratis)
+## Próximas mejoras
 
-1. Crear el repo `michnails` en GitHub (jeinerlon-crypto) y subir esta carpeta:
-   ```
-   git init
-   git add .
-   git commit -m "Primera versión de Mich Nails"
-   git branch -M main
-   git remote add origin https://github.com/jeinerlon-crypto/michnails.git
-   git push -u origin main
-   ```
-2. En Netlify: Add new site > Import an existing project > GitHub > `michnails`.
-3. Build command: vacío. Publish directory: `.` (la raíz).
-4. Site configuration > Change site name: `michnails` (si está libre queda en michnails.netlify.app).
+- Recordatorio por WhatsApp el día anterior a la cita.
+- Captcha en la reserva si aparecen citas falsas.
+- Galería de trabajos reales.
 
-Cada `git push` a `main` vuelve a publicar la página sola.
+## Autor
 
-## Pendiente por configurar
-
-- Supabase: seguir `supabase/LEEME.md` y llenar `js/config.js`.
-- Número de WhatsApp de Mich en `whatsapp` (js/config.js).
-- Horario real: tabla `horario` en Supabase.
-- Logo elegido > favicon, íconos e imagen para compartir.
-- Fotos de trabajos reales y dirección o zona.
-
-## Próximos pasos
-
-1. ~~Base de datos compartida y login real para el admin~~ (listo: Supabase).
-2. Captcha en la reserva si aparecen citas falsas.
-3. Recordatorio por WhatsApp el día anterior.
+**Jeiner Camacho** · Desarrollador Full Stack Junior · Medellín, Colombia
+[Portafolio](https://jeinerlon-crypto.github.io/portafolio) · [GitHub](https://github.com/jeinerlon-crypto)
